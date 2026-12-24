@@ -16,14 +16,15 @@ def test_config_files_exist_and_valid():
 
     # 3. Exactly 3 components: RedCells, Platelets, Plasma
     prod_df = pd.read_csv(os.path.join(config_dir, "blood_products.csv"))
-    assert len(prod_df) == 3, f"Expected 3 components, got {len(prod_df)}"
-    assert set(prod_df["product_name"]) == {"RedCells", "Platelets", "Plasma"}
+    assert len(prod_df) == 4, f"Expected 4 components, got {len(prod_df)}"
+    assert set(prod_df["product_name"]) == {"RedCells", "Platelets", "Plasma", "WB"}
 
     # Shelf life in days per BR-06: RedCells 42, Platelets 5, Plasma 365
     shelf_map = dict(zip(prod_df["product_name"], prod_df["shelf_life_days"]))
     assert shelf_map["RedCells"] == 42
     assert shelf_map["Platelets"] == 5
     assert shelf_map["Plasma"] == 365
+    assert shelf_map["WB"] == 35
 
     # 4. Check YAML files exist and can be loaded
     yaml_files = [
@@ -39,11 +40,11 @@ def test_config_files_exist_and_valid():
             data = yaml.safe_load(f)
             assert data is not None, f"Failed to parse {yf}"
 
-    # 5. Check daily temporal parameters (730 days from 2024-01-01)
+    # 5. Check daily temporal parameters (728 days from 2024-01-07)
     with open(os.path.join(config_dir, "temporal_parameters.yaml"), "r", encoding="utf-8") as f:
         temp_params = yaml.safe_load(f)
-        assert temp_params["total_days"] == 730
-        assert temp_params["start_date"] == "2024-01-01"
+        assert temp_params["total_days"] == 728
+        assert temp_params["start_date"] == "2024-01-07"
         assert temp_params["forecast_horizon_days"] == 7
 
     # 6. Check README_COMPATIBILITY.md exists

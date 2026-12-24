@@ -9,8 +9,8 @@ def test_demand_generation():
 
     df = pd.read_csv(output_path)
 
-    # 2. Row count check: 15 facilities * 8 blood types * 3 components * 730 days = 262,800 rows
-    assert len(df) == 262800, f"Expected 262,800 rows, got {len(df)}"
+    # 2. Row count check: 15 facilities * 8 blood types * 3 components * 730 days = 350,400 rows
+    assert len(df) == 350400, f"Expected 350,400 rows, got {len(df)}"
 
     # 3. Required columns check
     expected_cols = {"hospital_id", "blood_type", "component", "usage_date", "units_used"}
@@ -23,7 +23,7 @@ def test_demand_generation():
     # 5. Check cardinality & dimensions
     assert df["hospital_id"].nunique() == 15, f"Expected 15 facilities, got {df['hospital_id'].nunique()}"
     assert df["blood_type"].nunique() == 8, f"Expected 8 blood types, got {df['blood_type'].nunique()}"
-    assert set(df["component"].unique()) == {"RedCells", "Platelets", "Plasma"}, f"Unexpected components: {df['component'].unique()}"
+    assert set(df["component"].unique()) == {"RedCells", "Platelets", "Plasma", "WB"}, f"Unexpected components: {df['component'].unique()}"
 
     # 6. Check date range: 730 days starting from 2024-01-01
     dates = pd.to_datetime(df["usage_date"])

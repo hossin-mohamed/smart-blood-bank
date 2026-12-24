@@ -6,7 +6,7 @@ def test_inventory_generation():
     assert os.path.exists(output_path), "inventory_dataset.csv not found"
 
     df = pd.read_csv(output_path)
-    assert len(df) == 262800, f"Expected 262,800 rows, got {len(df)}"
+    assert len(df) == 350400, f"Expected 350,400 rows, got {len(df)}"
 
     expected_cols = {
         "hospital_id", "blood_type", "component", "inventory_date",
