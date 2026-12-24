@@ -1,0 +1,16 @@
+{
+  "classify_risk_sha": "3119c6c8a194f92cfc087af3e14740b6acc66c88fc747d67cdf06ae4bdb6b89c",
+  "stock_mismatches": 0,
+  "deterministic": true,
+  "summary": {
+    "rows": 120,
+    "facilities": 15,
+    "blood_types": 8,
+    "total_demand": 2200.74,
+    "risk_counts": {
+      "High": 45,
+      "Low": 38,
+      "Medium": 37
+    }
+  }
+}

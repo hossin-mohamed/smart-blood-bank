@@ -1,0 +1,30 @@
+# Python Environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyw
+
+# Generated Data & Outputs (Large files - EXCLUDE)
+original_data.csv
+blood_bank_augmented.csv
+blood_facility_monthly.csv
+series_report.csv
+output/*.csv
+output/*.html
+
+# Temporary logs, reports, and caches
+pipeline_summary.txt
+test_results.txt
+verification_summary.txt
+pip_list.txt
+
+# Environment & Secrets
+*.env
+.env
+.secret
+
+# IDE & OS
+.vscode/
+*.swp
+*~

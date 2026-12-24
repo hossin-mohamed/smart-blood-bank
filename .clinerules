@@ -1,0 +1,11 @@
+- Use .\.venv\Scripts\python for Python. PowerShell: use ; not &&.
+- Never use python -c with inline code. Write a .py file, then run it.
+- Before creating a file, check it does not already exist (dir). Never recreate or overwrite existing files without asking.
+- After creating any file, verify it exists with dir.
+- Never delete files. Do not modify anything outside synthetic_blood_bank/.
+- PLAN.md is the only reference. Ignore PLAN_old.md.
+- Data is daily (not monthly). Forecast horizon is 7 days.
+- Components: RedCells, Platelets, Plasma.
+- Final facilities table must have exactly 15 facilities. Seed 42 everywhere.
+- Work in stages from PLAN.md. After each stage run its tests, show a short result, then STOP and wait for "continue".
+- Terminal is at the project root "smart BloodBank". Always give commands using .\synthetic_blood_bank\.venv\Scripts\python.exe and paths starting with synthetic_blood_bank\. Never use .\.venv.

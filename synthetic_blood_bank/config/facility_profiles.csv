@@ -1,0 +1,16 @@
+facility_id,facility_name,facility_type,region_type,annual_demand_base,collection_capacity_monthly,has_component_separation,has_blood_bank_fridge,staff_count,service_population,donation_rate_per_1000
+FAC_001,Metro Central Hospital,hospital,urban,1.2,300,True,True,12,1500000,2.5
+FAC_002,North Regional Blood Bank,blood_bank,urban,1.0,400,True,True,15,2000000,3.0
+FAC_003,East District Hospital,hospital,peri_urban,0.9,200,True,True,8,800000,2.2
+FAC_004,South Community Blood Center,blood_bank,peri_urban,0.8,150,True,True,6,600000,2.0
+FAC_005,West Rural Hospital,hospital,rural,0.6,100,False,True,4,300000,1.8
+FAC_006,Capital Teaching Hospital,hospital,urban,1.5,500,True,True,15,2500000,3.5
+FAC_007,Harbor District Blood Bank,blood_bank,urban,1.1,350,True,True,10,1200000,2.8
+FAC_008,Mountain View Hospital,hospital,peri_urban,0.7,180,True,False,5,400000,1.5
+FAC_009,Valley Regional Center,hospital,urban,1.3,450,True,True,14,1800000,3.2
+FAC_010,Plains Community Hospital,hospital,rural,0.5,80,False,True,3,250000,1.6
+FAC_011,Sunset Blood Bank,blood_bank,peri_urban,0.9,220,True,True,7,700000,2.3
+FAC_012,Highland District Hospital,hospital,rural,0.6,120,False,True,4,350000,1.7
+FAC_013,Lakeside Medical Center,hospital,urban,1.4,480,True,True,13,2200000,3.3
+FAC_014,Riverside Blood Center,blood_bank,urban,1.0,380,True,True,11,1600000,2.9
+FAC_015,Forest County Hospital,hospital,rural,0.55,90,False,False,3,200000,1.5

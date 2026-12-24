@@ -1,0 +1,7 @@
+﻿product_name,product_category,storage_temp_C,shelf_life_days,unit_cost_usd,base_daily_demand,base_discard_rate_pct,demand_trend_annual_pct,seasonality_amplitude,peak_month
+RedCells,red_cells,4,42,55.0,1.5,3.0,4.0,0.15,7
+Platelets,platelets,22,5,60.0,0.4,12.0,6.0,0.25,8
+Plasma,plasma,-25,365,45.0,0.7,1.5,3.0,0.12,6
+WB,whole_blood,4,35,50.0,1.2,4.0,2.0,0.10,7
+
+

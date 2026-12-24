@@ -1,0 +1,6 @@
+SUCCESS
+Rows: 120
+High: 45
+Medium: 37
+Low: 38
+Mismatches: 0

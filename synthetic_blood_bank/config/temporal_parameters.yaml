@@ -1,0 +1,7 @@
+start_date: "2024-01-07"
+end_date: "2026-01-03"
+total_days: 728
+forecast_horizon_days: 7
+test_period_days: 84
+weekend_days: [4, 5]
+low_demand_weekend_factor: 0.7

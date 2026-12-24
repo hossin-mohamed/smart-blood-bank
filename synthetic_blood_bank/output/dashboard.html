@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير نظام بنك الدم الذكي</title><style>
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f4f7f6;margin:0;padding:20px;color:#333}
+.container{max-width:1200px;margin:auto;background:#fff;padding:30px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+h1{color:#c0392b;text-align:center;margin-bottom:10px}
+.subtitle{text-align:center;color:#7f8c8d;margin-bottom:6px;font-size:1.1em}
+.stamp{text-align:center;color:#95a5a6;margin-bottom:24px;font-size:.9em}
+.cards{display:flex;justify-content:space-around;margin-bottom:30px;gap:15px;flex-wrap:wrap}
+.card{background:#fff;border-top:5px solid #e74c3c;border-radius:8px;padding:20px;flex:1;min-width:200px;box-shadow:0 2px 8px rgba(0,0,0,.05);text-align:center}
+.card h3{margin:0;color:#2c3e50;font-size:1.05em}
+.card p{font-size:1.8em;font-weight:bold;color:#e74c3c;margin:10px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:2px solid #e74c3c;background:#fff;color:#c0392b;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:bold;font-family:inherit;font-size:1em}
+.tab.active{background:#e74c3c;color:#fff}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.filters select,.filters button{padding:8px 12px;border-radius:6px;border:1px solid #ccc;font-family:inherit;font-size:.95em}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px;background:#fff}
+th,td{padding:11px 12px;text-align:center;border-bottom:1px solid #ddd}
+th{background:#e74c3c;color:#fff;font-weight:bold}
+tr:hover{background:#f1f1f1}
+.badge{padding:6px 12px;border-radius:20px;font-weight:bold;color:#fff;display:inline-block}
+.High{background:#e74c3c}.Medium{background:#f39c12}.Low{background:#27ae60}
+.note{background:#fdf6e3;border-right:4px solid #f39c12;padding:12px 16px;margin-top:16px;font-size:.95em;line-height:1.8}
+.footer{text-align:center;margin-top:40px;color:#95a5a6;font-size:.9em}
+.panel{display:none}.panel.active{display:block}
+</style></head>
+<body><div class="container">
+<h1>🩸 لوحة تحكم نظام بنك الدم الذكي</h1>
+<div class="subtitle">تقييم المخاطر وتنبؤ الطلب لـ 7 أيام القادمة — لكل مكوّن دم على حدة</div>
+<div class="stamp">آخر تشغيل للنموذج: 2026-12-20T16:27:38</div>
+<div class="cards"><div class='card' style='border-top-color:#e74c3c'><h3>إجمالي المنشآت الطبية</h3><p style='color:#e74c3c'>15</p></div><div class='card' style='border-top-color:#e74c3c'><h3>فصائل الدم المُدارة</h3><p style='color:#e74c3c'>8</p></div><div class='card' style='border-top-color:#e74c3c'><h3>إجمالي الطلب المتوقع (7 أيام)</h3><p style='color:#e74c3c'>2,411 وحدة</p></div><div class='card' style='border-top-color:#e67e22'><h3>حالات الخطر العام (High)</h3><p style='color:#e67e22'>48</p></div></div>
+<div class="tabs"><button class='tab active' data-tab='p_sum' onclick="showTab('p_sum')">الملخص العام</button><button class='tab' data-tab='p_RedCells' onclick="showTab('p_RedCells')">كريات الدم الحمراء (High: 0)</button><button class='tab' data-tab='p_Platelets' onclick="showTab('p_Platelets')">الصفائح الدموية (High: 41)</button><button class='tab' data-tab='p_Plasma' onclick="showTab('p_Plasma')">البلازما (High: 0)</button><button class='tab' data-tab='p_WB' onclick="showTab('p_WB')">الدم الكامل (High: 10)</button></div>
+<div class="filters">
+  <select id="fh" onchange="applyFilters()"><option value="">كل المنشآت</option><option value='FAC_001'>FAC_001</option><option value='FAC_002'>FAC_002</option><option value='FAC_003'>FAC_003</option><option value='FAC_004'>FAC_004</option><option value='FAC_005'>FAC_005</option><option value='FAC_006'>FAC_006</option><option value='FAC_007'>FAC_007</option><option value='FAC_008'>FAC_008</option><option value='FAC_009'>FAC_009</option><option value='FAC_010'>FAC_010</option><option value='FAC_011'>FAC_011</option><option value='FAC_012'>FAC_012</option><option value='FAC_013'>FAC_013</option><option value='FAC_014'>FAC_014</option><option value='FAC_015'>FAC_015</option></select>
+  <select id="ft" onchange="applyFilters()"><option value="">كل الفصائل</option><option value='A+'>A+</option><option value='A-'>A-</option><option value='AB+'>AB+</option><option value='AB-'>AB-</option><option value='B+'>B+</option><option value='B-'>B-</option><option value='O+'>O+</option><option value='O-'>O-</option></select>
+  <select id="fr" onchange="applyFilters()"><option value="">كل مستويات الخطر</option><option value='High'>High</option><option value='Medium'>Medium</option><option value='Low'>Low</option></select>
+  <button onclick="resetFilters()">إعادة ضبط</button>
+</div>
+<div class="panel active" id="p_sum"><h2>الملخص العام</h2><div class='table-wrap'><table><thead><tr><th>Hospital ID</th><th>Blood Type</th><th>المكوّن الأضعف</th><th>نسبة تغطيته</th><th>مستوى الخطر العام</th></tr></thead><tbody><tr data-h='FAC_010' data-t='O-' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الدم الكامل</td><td>0.00</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_015' data-t='B-' data-r='High'><td>FAC_015</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الدم الكامل</td><td>0.27</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_010' data-t='AB-' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>0.28</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_015' data-t='AB+' data-r='High'><td>FAC_015</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>0.33</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='AB+' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>0.36</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_006' data-t='AB-' data-r='High'><td>FAC_006</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>0.44</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_009' data-t='A-' data-r='High'><td>FAC_009</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>0.46</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_005' data-t='O-' data-r='High'><td>FAC_005</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>0.48</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_009' data-t='AB-' data-r='High'><td>FAC_009</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>0.49</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='AB+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الدم الكامل</td><td>0.50</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_010' data-t='B+' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>0.52</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='A+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>0.53</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_007' data-t='A+' data-r='High'><td>FAC_007</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الدم الكامل</td><td>0.53</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='A-' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>0.55</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='O+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>0.56</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='AB+' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>0.60</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_008' data-t='A-' data-r='High'><td>FAC_008</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>0.62</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='AB-' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>0.65</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_011' data-t='A-' data-r='High'><td>FAC_011</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الدم الكامل</td><td>0.68</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='B+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>0.69</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_009' data-t='AB+' data-r='High'><td>FAC_009</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>0.69</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='O+' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>0.70</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_011' data-t='A+' data-r='High'><td>FAC_011</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>0.70</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_012' data-t='B-' data-r='High'><td>FAC_012</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>0.70</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='B+' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>0.72</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_011' data-t='O-' data-r='High'><td>FAC_011</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>0.72</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_010' data-t='A+' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>0.76</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='A+' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>0.76</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_013' data-t='A-' data-r='High'><td>FAC_013</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الدم الكامل</td><td>0.78</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='AB+' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الدم الكامل</td><td>0.81</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='A-' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>0.82</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_012' data-t='O+' data-r='High'><td>FAC_012</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الدم الكامل</td><td>0.82</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='AB-' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>0.83</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_008' data-t='B-' data-r='High'><td>FAC_008</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>0.83</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='B+' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>0.84</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_012' data-t='O-' data-r='High'><td>FAC_012</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>0.86</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='O+' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>0.88</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_005' data-t='O+' data-r='High'><td>FAC_005</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>0.88</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='B-' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>0.88</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='O-' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الدم الكامل</td><td>0.89</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='A-' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>0.89</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_013' data-t='AB+' data-r='High'><td>FAC_013</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>0.90</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='A-' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>0.96</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='AB-' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>0.97</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='B-' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>0.97</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_015' data-t='O-' data-r='High'><td>FAC_015</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>0.97</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='B-' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>0.99</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_005' data-t='A-' data-r='High'><td>FAC_005</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الدم الكامل</td><td>0.99</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_008' data-t='O+' data-r='Medium'><td>FAC_008</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.02</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_008' data-t='O-' data-r='Medium'><td>FAC_008</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الدم الكامل</td><td>1.05</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='O-' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الدم الكامل</td><td>1.05</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_008' data-t='AB+' data-r='Medium'><td>FAC_008</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>1.07</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_015' data-t='A+' data-r='Medium'><td>FAC_015</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.08</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_011' data-t='AB+' data-r='Medium'><td>FAC_011</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>1.09</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_005' data-t='A+' data-r='Medium'><td>FAC_005</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_012' data-t='AB-' data-r='Medium'><td>FAC_012</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_014' data-t='AB-' data-r='Medium'><td>FAC_014</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_014' data-t='O-' data-r='Medium'><td>FAC_014</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='O+' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.11</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_005' data-t='B+' data-r='Medium'><td>FAC_005</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>1.13</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='O+' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.13</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='A+' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.15</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_001' data-t='AB+' data-r='Medium'><td>FAC_001</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>1.17</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_002' data-t='O-' data-r='Medium'><td>FAC_002</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>1.19</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='AB+' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الدم الكامل</td><td>1.19</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='O-' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>1.20</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='O-' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>1.20</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='O+' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.21</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_010' data-t='A-' data-r='Medium'><td>FAC_010</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>1.21</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_012' data-t='AB+' data-r='Medium'><td>FAC_012</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>1.22</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='A+' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.23</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='A+' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.24</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_011' data-t='O+' data-r='Medium'><td>FAC_011</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الدم الكامل</td><td>1.25</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_002' data-t='B+' data-r='Medium'><td>FAC_002</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الدم الكامل</td><td>1.26</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_003' data-t='A-' data-r='Medium'><td>FAC_003</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>1.29</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='AB-' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الدم الكامل</td><td>1.30</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='B-' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.30</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='B+' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>1.33</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_013' data-t='O-' data-r='Medium'><td>FAC_013</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>1.33</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='B-' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.35</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_010' data-t='AB+' data-r='Medium'><td>FAC_010</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الدم الكامل</td><td>1.37</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_013' data-t='A+' data-r='Medium'><td>FAC_013</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.37</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_014' data-t='O+' data-r='Medium'><td>FAC_014</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.39</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_001' data-t='O-' data-r='Medium'><td>FAC_001</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='B+' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='A-' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='B+' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>1.41</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_002' data-t='B-' data-r='Medium'><td>FAC_002</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.43</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='AB+' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>1.43</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_008' data-t='AB-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.53</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.54</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='O+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.58</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='B+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>1.61</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>الصفائح الدموية</td><td>1.63</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.70</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>1.72</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.73</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الصفائح الدموية</td><td>1.77</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>1.78</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='AB-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>1.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>الصفائح الدموية</td><td>1.90</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>الصفائح الدموية</td><td>1.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='O+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>الدم الكامل</td><td>1.92</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>1.92</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>1.97</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>2.04</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>الصفائح الدموية</td><td>2.05</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>2.14</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>2.33</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>2.39</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>الصفائح الدموية</td><td>2.47</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>2.77</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>الصفائح الدموية</td><td>2.78</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>الصفائح الدموية</td><td>3.10</td><td><span class='badge Low'>Low</span></td></tr></tbody></table></div>
+<div class="note">الخطر العام لكل فصيلة = خطر <b>أضعف مكوّن</b> فيها. العتبات على نسبة التغطية:
+أقل من 1.0 = <b>High</b>، من 1.0 إلى أقل من 1.5 = <b>Medium</b>، و1.5 فأكثر = <b>Low</b>.
+تفاصيل الموجود والطلب لكل مكوّن في التبويبات الأخرى.</div></div>
+<div class='panel' id='p_RedCells'><h2>كريات الدم الحمراء (RedCells)</h2><div class='table-wrap'><table><thead><tr><th>Hospital ID</th><th>Blood Type</th><th>الموجود الآن (وحدة)</th><th>المتاح المتوقع بعد 7 أيام</th><th>الطلب المتوقع لـ 7 أيام</th><th>نسبة التغطية</th><th>الخطر</th></tr></thead><tbody><tr data-h='FAC_015' data-t='B+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>8</td><td>15</td><td>8</td><td>1.97</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='AB+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>13</td><td>20</td><td>9</td><td>2.28</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='AB+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>9</td><td>13</td><td>6</td><td>2.30</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='O+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>10</td><td>15</td><td>6</td><td>2.35</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='AB-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>9</td><td>14</td><td>5</td><td>2.58</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>16</td><td>21</td><td>7</td><td>2.95</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='A-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>26</td><td>34</td><td>11</td><td>3.22</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>25</td><td>32</td><td>9</td><td>3.63</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>18</td><td>24</td><td>6</td><td>3.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='A-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>20</td><td>26</td><td>7</td><td>3.87</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='A-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>26</td><td>36</td><td>9</td><td>3.89</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>37</td><td>46</td><td>11</td><td>4.11</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='O-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>45</td><td>54</td><td>13</td><td>4.11</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='AB+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>26</td><td>32</td><td>8</td><td>4.21</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='AB+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>17</td><td>23</td><td>5</td><td>4.32</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='B-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>68</td><td>81</td><td>18</td><td>4.42</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='A-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>41</td><td>51</td><td>12</td><td>4.42</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>80</td><td>96</td><td>22</td><td>4.43</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='A+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>56</td><td>72</td><td>16</td><td>4.45</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>39</td><td>46</td><td>10</td><td>4.48</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='A+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>59</td><td>70</td><td>16</td><td>4.48</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>33</td><td>38</td><td>8</td><td>4.50</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='B+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>35</td><td>42</td><td>9</td><td>4.81</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>26</td><td>33</td><td>7</td><td>4.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='O-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>47</td><td>58</td><td>12</td><td>4.89</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>27</td><td>35</td><td>7</td><td>4.98</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='A-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>41</td><td>51</td><td>10</td><td>5.02</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='A-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>52</td><td>64</td><td>13</td><td>5.02</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='A+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>36</td><td>43</td><td>9</td><td>5.03</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='B-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>49</td><td>61</td><td>12</td><td>5.12</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='A+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>39</td><td>50</td><td>10</td><td>5.17</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>32</td><td>39</td><td>8</td><td>5.17</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='O+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>77</td><td>95</td><td>18</td><td>5.18</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>63</td><td>76</td><td>15</td><td>5.18</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='O-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>54</td><td>61</td><td>12</td><td>5.19</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='A+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>36</td><td>37</td><td>7</td><td>5.19</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>21</td><td>26</td><td>5</td><td>5.23</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='AB+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>38</td><td>48</td><td>9</td><td>5.26</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='AB-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>30</td><td>37</td><td>7</td><td>5.38</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>81</td><td>97</td><td>18</td><td>5.55</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='AB-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>18</td><td>20</td><td>4</td><td>5.55</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='O+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>38</td><td>45</td><td>8</td><td>5.61</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='O+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>48</td><td>58</td><td>10</td><td>5.64</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='AB-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>26</td><td>33</td><td>6</td><td>5.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='AB+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>62</td><td>75</td><td>13</td><td>5.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>46</td><td>54</td><td>9</td><td>5.79</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>110</td><td>133</td><td>23</td><td>5.86</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='B+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>60</td><td>75</td><td>12</td><td>5.98</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='AB+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>52</td><td>60</td><td>10</td><td>6.04</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>81</td><td>94</td><td>15</td><td>6.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>50</td><td>59</td><td>10</td><td>6.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>52</td><td>64</td><td>10</td><td>6.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>88</td><td>102</td><td>17</td><td>6.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>93</td><td>110</td><td>18</td><td>6.11</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='O-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>30</td><td>37</td><td>6</td><td>6.14</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='O-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>61</td><td>65</td><td>11</td><td>6.15</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='A-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>35</td><td>41</td><td>7</td><td>6.16</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='O-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>42</td><td>49</td><td>8</td><td>6.19</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='O+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>86</td><td>95</td><td>15</td><td>6.23</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='O+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>85</td><td>102</td><td>16</td><td>6.27</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='A-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>80</td><td>97</td><td>15</td><td>6.31</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>71</td><td>84</td><td>13</td><td>6.46</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='B-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>46</td><td>55</td><td>8</td><td>6.48</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='A+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>101</td><td>119</td><td>18</td><td>6.54</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='O+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>76</td><td>90</td><td>14</td><td>6.55</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>71</td><td>84</td><td>13</td><td>6.59</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='B-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>59</td><td>70</td><td>11</td><td>6.62</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='O+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>65</td><td>79</td><td>12</td><td>6.70</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>72</td><td>82</td><td>12</td><td>6.73</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='B+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>68</td><td>80</td><td>12</td><td>6.73</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>95</td><td>109</td><td>16</td><td>6.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>46</td><td>54</td><td>8</td><td>6.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>42</td><td>52</td><td>8</td><td>6.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='AB+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>36</td><td>42</td><td>6</td><td>6.84</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='O-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>80</td><td>91</td><td>13</td><td>6.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='B+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>135</td><td>149</td><td>22</td><td>6.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='O+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>74</td><td>89</td><td>13</td><td>6.87</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>81</td><td>98</td><td>14</td><td>6.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>96</td><td>111</td><td>16</td><td>6.97</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='AB+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>27</td><td>32</td><td>5</td><td>7.03</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='A-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>81</td><td>94</td><td>13</td><td>7.06</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='O-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>43</td><td>52</td><td>7</td><td>7.08</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='B+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>71</td><td>79</td><td>11</td><td>7.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='A+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>98</td><td>110</td><td>15</td><td>7.16</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>36</td><td>42</td><td>6</td><td>7.21</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>53</td><td>61</td><td>8</td><td>7.22</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='A+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>57</td><td>65</td><td>9</td><td>7.22</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='O-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>59</td><td>71</td><td>10</td><td>7.24</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='O+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>102</td><td>115</td><td>16</td><td>7.31</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='O+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>55</td><td>62</td><td>8</td><td>7.35</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='A+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>77</td><td>92</td><td>12</td><td>7.45</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='O-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>87</td><td>103</td><td>14</td><td>7.45</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>97</td><td>114</td><td>15</td><td>7.49</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='AB-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>29</td><td>30</td><td>4</td><td>7.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>120</td><td>141</td><td>19</td><td>7.58</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>110</td><td>130</td><td>17</td><td>7.62</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='AB+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>69</td><td>81</td><td>11</td><td>7.67</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='O+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>59</td><td>70</td><td>9</td><td>7.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='AB-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>57</td><td>65</td><td>8</td><td>7.72</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='AB-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>56</td><td>67</td><td>9</td><td>7.75</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>35</td><td>40</td><td>5</td><td>7.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>37</td><td>44</td><td>6</td><td>7.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='B-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>56</td><td>59</td><td>8</td><td>7.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>76</td><td>87</td><td>11</td><td>7.98</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>49</td><td>54</td><td>7</td><td>8.08</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>46</td><td>54</td><td>7</td><td>8.11</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='AB-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>41</td><td>49</td><td>6</td><td>8.26</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='AB-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>77</td><td>83</td><td>10</td><td>8.26</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='AB-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>41</td><td>43</td><td>5</td><td>8.37</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>75</td><td>76</td><td>9</td><td>8.39</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='O-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>47</td><td>53</td><td>6</td><td>8.46</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='AB-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>45</td><td>51</td><td>6</td><td>8.60</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>65</td><td>76</td><td>9</td><td>8.64</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>83</td><td>95</td><td>11</td><td>8.93</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='O-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>38</td><td>43</td><td>5</td><td>9.28</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>91</td><td>98</td><td>10</td><td>9.47</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='B-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>39</td><td>43</td><td>4</td><td>9.64</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='AB+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>78</td><td>89</td><td>9</td><td>10.44</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>42</td><td>47</td><td>4</td><td>10.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>47</td><td>55</td><td>5</td><td>10.98</td><td><span class='badge Low'>Low</span></td></tr></tbody></table></div><div class='note'>المتاح المتوقع = الموجود الآن + التوريد المتوقع - ما سيتلف بانتهاء الصلاحية. نسبة التغطية = المتاح المتوقع ÷ الطلب المتوقع لهذا المكوّن وحده.</div></div><div class='panel' id='p_Platelets'><h2>الصفائح الدموية (Platelets)</h2><div class='table-wrap'><table><thead><tr><th>Hospital ID</th><th>Blood Type</th><th>الموجود الآن (وحدة)</th><th>المتاح المتوقع بعد 7 أيام</th><th>الطلب المتوقع لـ 7 أيام</th><th>نسبة التغطية</th><th>الخطر</th></tr></thead><tbody><tr data-h='FAC_010' data-t='AB-' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>0</td><td>0</td><td>2</td><td>0.28</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_015' data-t='AB+' data-r='High'><td>FAC_015</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>0</td><td>2</td><td>0.33</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='AB+' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>2</td><td>4</td><td>0.36</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_006' data-t='AB-' data-r='High'><td>FAC_006</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>1</td><td>2</td><td>6</td><td>0.44</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_009' data-t='A-' data-r='High'><td>FAC_009</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>0</td><td>2</td><td>5</td><td>0.46</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_005' data-t='O-' data-r='High'><td>FAC_005</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>0</td><td>2</td><td>4</td><td>0.48</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_009' data-t='AB-' data-r='High'><td>FAC_009</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>0</td><td>2</td><td>4</td><td>0.49</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_010' data-t='B+' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>0</td><td>1</td><td>2</td><td>0.52</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='A+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>2</td><td>5</td><td>0.53</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='A-' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>0</td><td>2</td><td>3</td><td>0.55</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='O+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>0</td><td>3</td><td>5</td><td>0.56</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='AB+' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>2</td><td>3</td><td>0.60</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_008' data-t='A-' data-r='High'><td>FAC_008</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>0</td><td>2</td><td>3</td><td>0.62</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='AB-' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>1</td><td>2</td><td>3</td><td>0.65</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='B+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>0</td><td>3</td><td>5</td><td>0.69</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_009' data-t='AB+' data-r='High'><td>FAC_009</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>3</td><td>4</td><td>0.69</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='O+' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>0</td><td>4</td><td>6</td><td>0.70</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_011' data-t='A+' data-r='High'><td>FAC_011</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>3</td><td>5</td><td>0.70</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_012' data-t='B-' data-r='High'><td>FAC_012</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>0</td><td>2</td><td>3</td><td>0.70</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='B+' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>0</td><td>3</td><td>5</td><td>0.72</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_011' data-t='O-' data-r='High'><td>FAC_011</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>0</td><td>4</td><td>5</td><td>0.72</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_010' data-t='A+' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>1</td><td>2</td><td>0.76</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='A+' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>3</td><td>4</td><td>0.76</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='A-' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>0</td><td>3</td><td>4</td><td>0.82</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_002' data-t='AB-' data-r='High'><td>FAC_002</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>0</td><td>3</td><td>3</td><td>0.83</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_008' data-t='B-' data-r='High'><td>FAC_008</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>0</td><td>1</td><td>1</td><td>0.83</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='B+' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>1</td><td>3</td><td>3</td><td>0.84</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_012' data-t='O-' data-r='High'><td>FAC_012</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>2</td><td>3</td><td>0.86</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='O+' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>0</td><td>6</td><td>7</td><td>0.88</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_005' data-t='O+' data-r='High'><td>FAC_005</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>1</td><td>2</td><td>3</td><td>0.88</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='B-' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>0</td><td>4</td><td>5</td><td>0.88</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='A-' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>0</td><td>3</td><td>3</td><td>0.89</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_013' data-t='AB+' data-r='High'><td>FAC_013</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>4</td><td>4</td><td>0.90</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='AB+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>3</td><td>3</td><td>0.92</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_012' data-t='O+' data-r='High'><td>FAC_012</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>0</td><td>2</td><td>2</td><td>0.95</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='A-' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>1</td><td>7</td><td>7</td><td>0.96</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_007' data-t='A+' data-r='High'><td>FAC_007</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>4</td><td>5</td><td>0.96</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_001' data-t='AB-' data-r='High'><td>FAC_001</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>0</td><td>4</td><td>4</td><td>0.97</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='B-' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>1</td><td>4</td><td>4</td><td>0.97</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_015' data-t='O-' data-r='High'><td>FAC_015</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>2</td><td>2</td><td>0.97</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_004' data-t='B-' data-r='High'><td>FAC_004</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>0</td><td>2</td><td>2</td><td>0.99</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_008' data-t='O+' data-r='Medium'><td>FAC_008</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>2</td><td>4</td><td>4</td><td>1.02</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_008' data-t='AB+' data-r='Medium'><td>FAC_008</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>1</td><td>1</td><td>1.07</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_015' data-t='A+' data-r='Medium'><td>FAC_015</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>2</td><td>2</td><td>1.08</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_011' data-t='AB+' data-r='Medium'><td>FAC_011</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>1</td><td>3</td><td>3</td><td>1.09</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_015' data-t='B-' data-r='Medium'><td>FAC_015</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>0</td><td>2</td><td>2</td><td>1.09</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_005' data-t='A+' data-r='Medium'><td>FAC_005</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>3</td><td>3</td><td>3</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_012' data-t='AB-' data-r='Medium'><td>FAC_012</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>2</td><td>2</td><td>2</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_014' data-t='AB-' data-r='Medium'><td>FAC_014</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>0</td><td>4</td><td>3</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_014' data-t='O-' data-r='Medium'><td>FAC_014</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>3</td><td>4</td><td>4</td><td>1.10</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='O+' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>1</td><td>7</td><td>6</td><td>1.11</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_005' data-t='B+' data-r='Medium'><td>FAC_005</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>2</td><td>3</td><td>3</td><td>1.13</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='O+' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>1</td><td>8</td><td>7</td><td>1.13</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='A+' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>3</td><td>7</td><td>6</td><td>1.15</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_001' data-t='AB+' data-r='Medium'><td>FAC_001</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>4</td><td>4</td><td>4</td><td>1.17</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_002' data-t='O-' data-r='Medium'><td>FAC_002</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>0</td><td>3</td><td>2</td><td>1.19</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='O-' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>3</td><td>2</td><td>1.20</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='O-' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>2</td><td>7</td><td>6</td><td>1.20</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='O+' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>0</td><td>2</td><td>2</td><td>1.21</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_010' data-t='A-' data-r='Medium'><td>FAC_010</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>1</td><td>2</td><td>2</td><td>1.21</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_014' data-t='AB+' data-r='Medium'><td>FAC_014</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>2</td><td>4</td><td>3</td><td>1.21</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_012' data-t='AB+' data-r='Medium'><td>FAC_012</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>2</td><td>2</td><td>1.22</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='A+' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>2</td><td>8</td><td>6</td><td>1.23</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='A+' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>1</td><td>4</td><td>3</td><td>1.24</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='AB+' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>5</td><td>4</td><td>1.28</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_003' data-t='A-' data-r='Medium'><td>FAC_003</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>1</td><td>4</td><td>3</td><td>1.29</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='B-' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>1</td><td>4</td><td>3</td><td>1.30</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='O-' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>2</td><td>8</td><td>6</td><td>1.30</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='B+' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>4</td><td>8</td><td>6</td><td>1.33</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_013' data-t='O-' data-r='Medium'><td>FAC_013</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>2</td><td>6</td><td>5</td><td>1.33</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='B-' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>2</td><td>6</td><td>5</td><td>1.35</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_013' data-t='A+' data-r='Medium'><td>FAC_013</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>1</td><td>6</td><td>5</td><td>1.37</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_014' data-t='O+' data-r='Medium'><td>FAC_014</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>3</td><td>7</td><td>5</td><td>1.39</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_001' data-t='O-' data-r='Medium'><td>FAC_001</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>2</td><td>6</td><td>4</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='AB-' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>2</td><td>5</td><td>4</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='B+' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>2</td><td>8</td><td>5</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='A-' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>2</td><td>4</td><td>3</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_011' data-t='O+' data-r='Medium'><td>FAC_011</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>2</td><td>5</td><td>4</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='B+' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>0</td><td>5</td><td>4</td><td>1.41</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_002' data-t='B-' data-r='Medium'><td>FAC_002</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>1</td><td>4</td><td>3</td><td>1.43</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_007' data-t='AB+' data-r='Medium'><td>FAC_007</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>2</td><td>4</td><td>3</td><td>1.43</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_008' data-t='O-' data-r='Medium'><td>FAC_008</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>0</td><td>2</td><td>2</td><td>1.48</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_010' data-t='O-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>2</td><td>1</td><td>1.50</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='AB-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>4</td><td>5</td><td>3</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>6</td><td>10</td><td>7</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>0</td><td>6</td><td>4</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>2</td><td>3</td><td>2</td><td>1.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>1</td><td>5</td><td>3</td><td>1.53</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>2</td><td>8</td><td>5</td><td>1.54</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='O+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>2</td><td>3</td><td>2</td><td>1.58</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='O-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>2</td><td>4</td><td>3</td><td>1.59</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='B+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>3</td><td>3</td><td>2</td><td>1.61</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>1</td><td>2</td><td>1</td><td>1.63</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>4</td><td>12</td><td>7</td><td>1.70</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='B+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>2</td><td>5</td><td>3</td><td>1.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>2</td><td>3</td><td>2</td><td>1.72</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>6</td><td>4</td><td>1.73</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>4</td><td>11</td><td>6</td><td>1.77</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>1</td><td>4</td><td>2</td><td>1.78</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='A-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>1</td><td>5</td><td>3</td><td>1.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>5</td><td>5</td><td>3</td><td>1.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='AB-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>2</td><td>2</td><td>1</td><td>1.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='A-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>7</td><td>10</td><td>5</td><td>1.83</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>2</td><td>5</td><td>3</td><td>1.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>5</td><td>10</td><td>5</td><td>1.90</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>4</td><td>5</td><td>3</td><td>1.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>2</td><td>5</td><td>3</td><td>1.92</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>2</td><td>2</td><td>1</td><td>1.97</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>2</td><td>4</td><td>2</td><td>2.04</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>3</td><td>4</td><td>2</td><td>2.05</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>1</td><td>4</td><td>2</td><td>2.14</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>1</td><td>5</td><td>2</td><td>2.33</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='AB+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>1</td><td>3</td><td>1</td><td>2.37</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>3</td><td>2</td><td>1</td><td>2.39</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>1</td><td>5</td><td>2</td><td>2.47</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='O+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>0</td><td>4</td><td>1</td><td>2.69</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>1</td><td>2</td><td>1</td><td>2.77</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>2</td><td>4</td><td>1</td><td>2.78</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>1</td><td>3</td><td>1</td><td>3.10</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='A-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>0</td><td>2</td><td>0</td><td>5.58</td><td><span class='badge Low'>Low</span></td></tr></tbody></table></div><div class='note'>المتاح المتوقع = الموجود الآن + التوريد المتوقع - ما سيتلف بانتهاء الصلاحية. نسبة التغطية = المتاح المتوقع ÷ الطلب المتوقع لهذا المكوّن وحده.</div></div><div class='panel' id='p_Plasma'><h2>البلازما (Plasma)</h2><div class='table-wrap'><table><thead><tr><th>Hospital ID</th><th>Blood Type</th><th>الموجود الآن (وحدة)</th><th>المتاح المتوقع بعد 7 أيام</th><th>الطلب المتوقع لـ 7 أيام</th><th>نسبة التغطية</th><th>الخطر</th></tr></thead><tbody><tr data-h='FAC_015' data-t='O+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>5</td><td>10</td><td>4</td><td>2.66</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='B-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>9</td><td>11</td><td>4</td><td>2.98</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='AB+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>8</td><td>10</td><td>3</td><td>3.90</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>12</td><td>18</td><td>4</td><td>4.17</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='AB+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>11</td><td>13</td><td>3</td><td>4.79</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='AB-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>12</td><td>15</td><td>3</td><td>5.01</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='A-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>36</td><td>43</td><td>7</td><td>6.20</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>12</td><td>16</td><td>2</td><td>7.00</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>35</td><td>41</td><td>6</td><td>7.23</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='O-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>64</td><td>71</td><td>10</td><td>7.46</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>62</td><td>71</td><td>9</td><td>8.01</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='O+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>35</td><td>38</td><td>5</td><td>8.04</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='O+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>34</td><td>39</td><td>5</td><td>8.45</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>21</td><td>23</td><td>3</td><td>8.53</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='AB+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>52</td><td>55</td><td>6</td><td>8.81</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='A+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>57</td><td>63</td><td>7</td><td>8.87</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='B+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>60</td><td>68</td><td>8</td><td>9.06</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='O+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>33</td><td>37</td><td>4</td><td>9.24</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='O+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>58</td><td>65</td><td>7</td><td>9.73</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>55</td><td>60</td><td>6</td><td>10.04</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>22</td><td>27</td><td>3</td><td>10.32</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>29</td><td>31</td><td>3</td><td>10.38</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='B+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>60</td><td>67</td><td>6</td><td>10.68</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>78</td><td>85</td><td>8</td><td>10.90</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='B-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>43</td><td>48</td><td>4</td><td>11.02</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>73</td><td>82</td><td>7</td><td>11.25</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='B-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>34</td><td>40</td><td>4</td><td>11.33</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='O+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>24</td><td>26</td><td>2</td><td>11.33</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='A+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>41</td><td>44</td><td>4</td><td>11.65</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='O-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>36</td><td>37</td><td>3</td><td>11.66</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>89</td><td>97</td><td>8</td><td>11.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='O-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>34</td><td>40</td><td>3</td><td>11.83</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>64</td><td>70</td><td>6</td><td>11.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>107</td><td>115</td><td>10</td><td>12.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='O-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>91</td><td>96</td><td>8</td><td>12.10</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>52</td><td>56</td><td>5</td><td>12.23</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='A-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>14</td><td>16</td><td>1</td><td>12.26</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='AB+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>64</td><td>71</td><td>6</td><td>12.36</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>68</td><td>75</td><td>6</td><td>12.53</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>27</td><td>30</td><td>2</td><td>12.84</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>83</td><td>90</td><td>7</td><td>12.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='B+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>54</td><td>58</td><td>5</td><td>12.89</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='AB-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>51</td><td>57</td><td>4</td><td>13.00</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='O-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>53</td><td>57</td><td>4</td><td>13.13</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>57</td><td>62</td><td>5</td><td>13.31</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>120</td><td>130</td><td>10</td><td>13.56</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='O-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>45</td><td>46</td><td>3</td><td>13.64</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='A+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>94</td><td>100</td><td>7</td><td>13.67</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='B-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>86</td><td>93</td><td>7</td><td>13.86</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='A+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>61</td><td>67</td><td>5</td><td>14.13</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>96</td><td>104</td><td>7</td><td>14.23</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='AB-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>29</td><td>30</td><td>2</td><td>14.29</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='B+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>66</td><td>72</td><td>5</td><td>14.30</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>50</td><td>52</td><td>4</td><td>14.52</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='AB-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>22</td><td>24</td><td>2</td><td>14.79</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='A+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>120</td><td>130</td><td>9</td><td>14.84</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>59</td><td>64</td><td>4</td><td>14.94</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>57</td><td>63</td><td>4</td><td>15.52</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='AB+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>33</td><td>36</td><td>2</td><td>15.65</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='A-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>89</td><td>98</td><td>6</td><td>15.86</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='O+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>83</td><td>88</td><td>5</td><td>16.17</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='AB-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>51</td><td>54</td><td>3</td><td>16.31</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>116</td><td>124</td><td>8</td><td>16.33</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='AB+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>40</td><td>43</td><td>3</td><td>16.37</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>74</td><td>80</td><td>5</td><td>16.38</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='O-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>29</td><td>32</td><td>2</td><td>16.45</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='A+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>74</td><td>81</td><td>5</td><td>16.80</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='A-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>66</td><td>70</td><td>4</td><td>16.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='AB-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>81</td><td>86</td><td>5</td><td>16.93</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>54</td><td>57</td><td>3</td><td>17.16</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='O+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>100</td><td>108</td><td>6</td><td>17.26</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='AB+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>113</td><td>120</td><td>7</td><td>17.43</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>111</td><td>120</td><td>7</td><td>17.43</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>39</td><td>42</td><td>2</td><td>17.73</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>74</td><td>80</td><td>4</td><td>17.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='B+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>47</td><td>50</td><td>3</td><td>18.17</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='B-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>63</td><td>66</td><td>4</td><td>18.28</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='A-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>115</td><td>121</td><td>7</td><td>18.31</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='O-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>54</td><td>61</td><td>3</td><td>18.42</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>59</td><td>62</td><td>3</td><td>18.55</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='O+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>91</td><td>98</td><td>5</td><td>18.67</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='A+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>60</td><td>66</td><td>3</td><td>19.08</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='O+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>137</td><td>144</td><td>8</td><td>19.15</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='O-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>82</td><td>86</td><td>4</td><td>19.29</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='A-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>85</td><td>92</td><td>5</td><td>19.30</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='A+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>89</td><td>97</td><td>5</td><td>19.56</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='B+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>80</td><td>89</td><td>4</td><td>19.77</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>94</td><td>101</td><td>5</td><td>20.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='O-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>58</td><td>61</td><td>3</td><td>20.14</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>37</td><td>40</td><td>2</td><td>20.15</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='AB+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>33</td><td>36</td><td>2</td><td>20.33</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>96</td><td>105</td><td>5</td><td>20.40</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='AB-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>70</td><td>73</td><td>4</td><td>20.67</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>112</td><td>119</td><td>6</td><td>20.90</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>54</td><td>56</td><td>3</td><td>20.92</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>71</td><td>76</td><td>4</td><td>21.01</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='A+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>57</td><td>61</td><td>3</td><td>21.43</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='A-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>43</td><td>46</td><td>2</td><td>21.73</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>87</td><td>92</td><td>4</td><td>22.19</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='O+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>147</td><td>157</td><td>7</td><td>22.25</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='AB+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>121</td><td>130</td><td>6</td><td>22.50</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='A-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>79</td><td>84</td><td>4</td><td>22.98</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>60</td><td>63</td><td>3</td><td>23.39</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='A-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>75</td><td>79</td><td>3</td><td>24.01</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>64</td><td>69</td><td>3</td><td>24.84</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>135</td><td>143</td><td>6</td><td>24.94</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='AB+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>85</td><td>88</td><td>3</td><td>25.37</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='O+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>120</td><td>127</td><td>5</td><td>25.41</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='AB-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>80</td><td>87</td><td>3</td><td>25.69</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>71</td><td>74</td><td>3</td><td>26.60</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='O-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>67</td><td>71</td><td>3</td><td>28.05</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='O-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>68</td><td>73</td><td>3</td><td>28.48</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='AB-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>35</td><td>36</td><td>1</td><td>28.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>56</td><td>59</td><td>2</td><td>29.65</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='B-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>77</td><td>81</td><td>3</td><td>30.14</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>117</td><td>125</td><td>4</td><td>32.12</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>58</td><td>62</td><td>2</td><td>33.08</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='AB-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>72</td><td>76</td><td>2</td><td>35.88</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='AB-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>50</td><td>52</td><td>1</td><td>38.69</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='AB+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>74</td><td>78</td><td>2</td><td>44.32</td><td><span class='badge Low'>Low</span></td></tr></tbody></table></div><div class='note'>المتاح المتوقع = الموجود الآن + التوريد المتوقع - ما سيتلف بانتهاء الصلاحية. نسبة التغطية = المتاح المتوقع ÷ الطلب المتوقع لهذا المكوّن وحده.</div></div><div class='panel' id='p_WB'><h2>الدم الكامل (WB)</h2><div class='table-wrap'><table><thead><tr><th>Hospital ID</th><th>Blood Type</th><th>الموجود الآن (وحدة)</th><th>المتاح المتوقع بعد 7 أيام</th><th>الطلب المتوقع لـ 7 أيام</th><th>نسبة التغطية</th><th>الخطر</th></tr></thead><tbody><tr data-h='FAC_010' data-t='O-' data-r='High'><td>FAC_010</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>0</td><td>0</td><td>1</td><td>0.00</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_015' data-t='B-' data-r='High'><td>FAC_015</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>0</td><td>0</td><td>2</td><td>0.27</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='AB+' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>0</td><td>1</td><td>2</td><td>0.50</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_007' data-t='A+' data-r='High'><td>FAC_007</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>0</td><td>1</td><td>2</td><td>0.53</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_011' data-t='A-' data-r='High'><td>FAC_011</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>1</td><td>2</td><td>3</td><td>0.68</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_013' data-t='A-' data-r='High'><td>FAC_013</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>1</td><td>3</td><td>4</td><td>0.78</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_014' data-t='AB+' data-r='High'><td>FAC_014</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>1</td><td>2</td><td>2</td><td>0.81</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_012' data-t='O+' data-r='High'><td>FAC_012</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>0</td><td>2</td><td>2</td><td>0.82</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_003' data-t='O-' data-r='High'><td>FAC_003</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>2</td><td>3</td><td>0.89</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_005' data-t='A-' data-r='High'><td>FAC_005</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>1</td><td>2</td><td>2</td><td>0.99</td><td><span class='badge High'>High</span></td></tr>
+<tr data-h='FAC_008' data-t='O-' data-r='Medium'><td>FAC_008</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>2</td><td>2</td><td>1.05</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='O-' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>3</td><td>3</td><td>1.05</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='A-' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>2</td><td>4</td><td>4</td><td>1.12</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_006' data-t='AB+' data-r='Medium'><td>FAC_006</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>1</td><td>3</td><td>3</td><td>1.19</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_011' data-t='O+' data-r='Medium'><td>FAC_011</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>1</td><td>3</td><td>3</td><td>1.25</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_002' data-t='B+' data-r='Medium'><td>FAC_002</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>2</td><td>5</td><td>4</td><td>1.26</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_004' data-t='AB-' data-r='Medium'><td>FAC_004</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>1</td><td>2</td><td>2</td><td>1.30</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_011' data-t='O-' data-r='Medium'><td>FAC_011</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>3</td><td>2</td><td>1.35</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_010' data-t='AB+' data-r='Medium'><td>FAC_010</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>1</td><td>2</td><td>1</td><td>1.37</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_015' data-t='AB+' data-r='Medium'><td>FAC_015</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>1</td><td>2</td><td>1</td><td>1.37</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_009' data-t='AB+' data-r='Medium'><td>FAC_009</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>3</td><td>5</td><td>4</td><td>1.40</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_003' data-t='A+' data-r='Medium'><td>FAC_003</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>2</td><td>3</td><td>2</td><td>1.44</td><td><span class='badge Medium'>Medium</span></td></tr>
+<tr data-h='FAC_002' data-t='B-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>3</td><td>5</td><td>3</td><td>1.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='AB-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>1</td><td>1</td><td>1</td><td>1.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='O-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>1</td><td>2</td><td>1</td><td>1.78</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='O-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>2</td><td>4</td><td>2</td><td>1.84</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='O+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>2</td><td>4</td><td>2</td><td>1.92</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='O+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>1</td><td>2</td><td>1</td><td>2.10</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>2</td><td>5</td><td>2</td><td>2.17</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='A-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>2</td><td>4</td><td>2</td><td>2.22</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='O-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>4</td><td>6</td><td>3</td><td>2.29</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>7</td><td>10</td><td>4</td><td>2.30</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>4</td><td>2</td><td>1</td><td>2.47</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='AB-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>1</td><td>1</td><td>0</td><td>2.48</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>6</td><td>8</td><td>3</td><td>2.49</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>4</td><td>6</td><td>2</td><td>2.60</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='AB+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>3</td><td>4</td><td>2</td><td>2.60</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='O+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>4</td><td>7</td><td>3</td><td>2.67</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>2</td><td>3</td><td>1</td><td>2.74</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>2</td><td>3</td><td>1</td><td>2.76</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='AB-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>3</td><td>4</td><td>2</td><td>2.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>3</td><td>5</td><td>2</td><td>3.04</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='A+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>5</td><td>6</td><td>2</td><td>3.13</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B-' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>7</td><td>8</td><td>3</td><td>3.14</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='A+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>6</td><td>10</td><td>3</td><td>3.16</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='B+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>4</td><td>7</td><td>2</td><td>3.24</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='B+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>3</td><td>4</td><td>1</td><td>3.44</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>5</td><td>6</td><td>2</td><td>3.51</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>3</td><td>4</td><td>1</td><td>3.63</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='O+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>6</td><td>8</td><td>2</td><td>3.68</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>5</td><td>6</td><td>2</td><td>3.79</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='B+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>8</td><td>11</td><td>3</td><td>3.79</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>10</td><td>14</td><td>4</td><td>3.88</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_011' data-t='AB+' data-r='Low'><td>FAC_011</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>6</td><td>8</td><td>2</td><td>3.88</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='B-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>7</td><td>10</td><td>2</td><td>4.02</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='AB-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>7</td><td>9</td><td>2</td><td>4.02</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='AB-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>3</td><td>4</td><td>1</td><td>4.03</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='A+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>9</td><td>11</td><td>3</td><td>4.10</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='B+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>12</td><td>15</td><td>4</td><td>4.10</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='AB+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>5</td><td>6</td><td>1</td><td>4.30</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='A-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>7</td><td>9</td><td>2</td><td>4.35</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B-' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>8</td><td>8</td><td>2</td><td>4.35</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='A+' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>11</td><td>15</td><td>3</td><td>4.37</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='B+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>12</td><td>15</td><td>3</td><td>4.42</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>6</td><td>8</td><td>2</td><td>4.47</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='A+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>9</td><td>10</td><td>2</td><td>4.47</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='O-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>5</td><td>6</td><td>1</td><td>4.55</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='AB-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>4</td><td>6</td><td>1</td><td>4.66</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='B+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>9</td><td>12</td><td>2</td><td>4.96</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>3</td><td>4</td><td>1</td><td>5.03</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='A+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>13</td><td>16</td><td>3</td><td>5.05</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='A-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>7</td><td>9</td><td>2</td><td>5.06</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>10</td><td>12</td><td>2</td><td>5.23</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='AB+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>10</td><td>11</td><td>2</td><td>5.28</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='O+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>5</td><td>6</td><td>1</td><td>5.31</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='O+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>9</td><td>12</td><td>2</td><td>5.86</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>9</td><td>12</td><td>2</td><td>5.94</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B+' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>8</td><td>10</td><td>2</td><td>6.04</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_009' data-t='O+' data-r='Low'><td>FAC_009</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>15</td><td>18</td><td>3</td><td>6.33</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='B-' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>7</td><td>9</td><td>1</td><td>6.36</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='A-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>3</td><td>4</td><td>1</td><td>6.40</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='AB-' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>9</td><td>11</td><td>2</td><td>6.40</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='B+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>6</td><td>8</td><td>1</td><td>6.57</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='A+' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>7</td><td>10</td><td>1</td><td>6.63</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>8</td><td>8</td><td>1</td><td>6.65</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='B+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>12</td><td>15</td><td>2</td><td>6.79</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>11</td><td>14</td><td>2</td><td>6.81</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='AB+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>9</td><td>12</td><td>2</td><td>6.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='B+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>21</td><td>24</td><td>3</td><td>7.06</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='AB-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>12</td><td>15</td><td>2</td><td>7.22</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='AB+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>3</td><td>4</td><td>1</td><td>7.28</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='A+' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>16</td><td>19</td><td>3</td><td>7.43</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='O-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>8</td><td>10</td><td>1</td><td>7.48</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='B-' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>7</td><td>10</td><td>1</td><td>7.58</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_003' data-t='O+' data-r='Low'><td>FAC_003</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>13</td><td>15</td><td>2</td><td>7.68</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='AB-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>4</td><td>5</td><td>1</td><td>7.89</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='O+' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>22</td><td>28</td><td>4</td><td>7.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='O+' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>16</td><td>21</td><td>3</td><td>8.02</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='O+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>27</td><td>28</td><td>3</td><td>8.47</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_007' data-t='A-' data-r='Low'><td>FAC_007</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>8</td><td>10</td><td>1</td><td>8.56</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='B+' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>7</td><td>9</td><td>1</td><td>8.90</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_006' data-t='A+' data-r='Low'><td>FAC_006</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>25</td><td>29</td><td>3</td><td>8.91</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='AB+' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>AB+</b></bdi></td><td>4</td><td>5</td><td>1</td><td>9.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_005' data-t='B-' data-r='Low'><td>FAC_005</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>10</td><td>13</td><td>1</td><td>10.09</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='B-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>10</td><td>13</td><td>1</td><td>10.14</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_001' data-t='AB-' data-r='Low'><td>FAC_001</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>17</td><td>15</td><td>1</td><td>10.36</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_008' data-t='AB-' data-r='Low'><td>FAC_008</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>4</td><td>5</td><td>0</td><td>11.44</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='A-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>9</td><td>9</td><td>1</td><td>12.67</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_002' data-t='AB-' data-r='Low'><td>FAC_002</td><td><bdi dir='ltr'><b>AB-</b></bdi></td><td>11</td><td>12</td><td>1</td><td>13.57</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='O-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>5</td><td>7</td><td>0</td><td>13.85</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>7</td><td>9</td><td>1</td><td>15.95</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_014' data-t='B+' data-r='Low'><td>FAC_014</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>17</td><td>18</td><td>1</td><td>16.92</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='O+' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>O+</b></bdi></td><td>10</td><td>9</td><td>0</td><td>18.75</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_004' data-t='B-' data-r='Low'><td>FAC_004</td><td><bdi dir='ltr'><b>B-</b></bdi></td><td>8</td><td>10</td><td>1</td><td>19.71</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='A-' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>5</td><td>6</td><td>0</td><td>23.94</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_013' data-t='O-' data-r='Low'><td>FAC_013</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>19</td><td>23</td><td>1</td><td>31.62</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='A+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>A+</b></bdi></td><td>7</td><td>8</td><td>0</td><td>32.29</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_010' data-t='B+' data-r='Low'><td>FAC_010</td><td><bdi dir='ltr'><b>B+</b></bdi></td><td>11</td><td>10</td><td>0</td><td>47.82</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_015' data-t='A-' data-r='Low'><td>FAC_015</td><td><bdi dir='ltr'><b>A-</b></bdi></td><td>12</td><td>14</td><td>0</td><td>51.68</td><td><span class='badge Low'>Low</span></td></tr>
+<tr data-h='FAC_012' data-t='O-' data-r='Low'><td>FAC_012</td><td><bdi dir='ltr'><b>O-</b></bdi></td><td>7</td><td>8</td><td>0</td><td>-</td><td><span class='badge Low'>Low</span></td></tr></tbody></table></div><div class='note'>المتاح المتوقع = الموجود الآن + التوريد المتوقع - ما سيتلف بانتهاء الصلاحية. نسبة التغطية = المتاح المتوقع ÷ الطلب المتوقع لهذا المكوّن وحده.</div></div>
+<div class="footer">تم توليد هذا التقرير تلقائياً من مخرجات نموذج التنبؤ، ولا توجد به أرقام ثابتة</div>
+</div><script>
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+}
+function applyFilters(){
+  const h=document.getElementById('fh').value, r=document.getElementById('fr').value, t=document.getElementById('ft').value;
+  document.querySelectorAll('tbody tr').forEach(tr=>{
+    const ok=(!h||tr.dataset.h===h)&&(!r||tr.dataset.r===r)&&(!t||tr.dataset.t===t);
+    tr.style.display=ok?'':'none';
+  });
+}
+function resetFilters(){['fh','fr','ft'].forEach(i=>document.getElementById(i).value='');applyFilters();}
+</script></body></html>

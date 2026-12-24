@@ -1,0 +1,15 @@
+random_seed: 42
+initial_stock_days: 7
+target_days:
+  RedCells: 14
+  Platelets: 5
+  Plasma: 30
+  WB: 14
+shelf_life_days:
+  RedCells: 42
+  Platelets: 5
+  Plasma: 365
+  WB: 35
+risk_thresholds:
+  high_risk_max_coverage: 1.0
+  medium_risk_max_coverage: 1.5

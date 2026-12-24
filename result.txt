@@ -1,0 +1,4 @@
+config: ['blood_groups.csv', 'blood_products copy.csv', 'blood_products.csv', 'demand_parameters.yaml', 'facility_profiles.csv', 'inventory_parameters.yaml', 'README_COMPATIBILITY.md', 'supply_parameters.yaml', 'temporal_parameters.yaml']
+src: ['classify_risk.py', 'diagnose.py', 'diagnose_platelets.py', 'generate_demand.py', 'generate_inventory.py', 'generate_summary.py', 'generate_supply.py', 'train_models.py', '__pycache__']
+tests: ['test_demand.py', 'test_inventory_consistency.py', 'test_no_leakage.py', 'test_risk.py', 'test_stage1_config.py', 'test_supply.py', '__pycache__']
+output: ['ai_report.csv', 'demand_dataset.csv', 'inventory_dataset.csv', 'supply_dataset.csv']

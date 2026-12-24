@@ -1,0 +1,10 @@
+random_seed: 42
+distribution: "poisson"
+lognormal_sigma: 0.10
+spike_probability: 0.02
+spike_multiplier_min: 1.5
+spike_multiplier_max: 2.5
+base_year: 2024
+weekend_effect: true
+low_demand_weekend_factor: 0.7
+
