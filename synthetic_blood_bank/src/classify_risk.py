@@ -79,7 +79,7 @@ def run():
             shelf_val = shelf[comp]
             batches = current_batches(dates, d[comp], supply[key], shelf_val, initial)
             mismatches += int(sum(b[1] for b in batches) != closing[key])
-            expected = expected_stock(batches, dates[-1], forecast * share[comp], incoming=incoming_val, shelf=shelf_val)
+            expected = expected_stock(batches, dates[-1], forecast * share[comp], incoming=0, shelf=shelf_val)
             stock += expected
             need = forecast.sum() * share[comp]
             comp_rows.append({
