@@ -1,0 +1,346 @@
+{
+  "schema": "1.0",
+  "evaluation_date": "2026-12-27T20:14:41.010945Z",
+  "status": "COMPLETED",
+  "evaluation_script": "src/evaluate_models.py",
+  "selection_rule": "Lowest weekly MAE between Holt-Winters and LinearRegression (PLAN.md stage 5). Naive is reported as baseline only.",
+  "selected_model": "HoltWinters",
+  "models": [
+    "Naive",
+    "HoltWinters",
+    "LinearRegression"
+  ],
+  "data_source": {
+    "actual_values": "output/demand_dataset.csv",
+    "predictions": "Sequential rolling-window re-evaluation using src/train_models.py forecasting logic.",
+    "test_dataset": "output/demand_dataset.csv",
+    "dataset_period": "2024-01-01 to 2025-12-30",
+    "evaluation_period": "2025-10-08 to 2025-12-30 (last 84 days)",
+    "rolling_window": "84 days, step 7 day(s) = 12 windows per series"
+  },
+  "test_samples_overall": 10080,
+  "metrics_available": [
+    "MAE",
+    "RMSE",
+    "MAPE",
+    "WAPE",
+    "R2"
+  ],
+  "note_on_r2": "R^2 is supplementary (PLAN.md stage 5 requires MAE/MAPE). It is undefined (null) for series with zero variance.",
+  "note_on_mape": "MAPE excludes actual values equal to 0; excluded count reported.",
+  "overall": {
+    "daily": {
+      "Naive": {
+        "MAE": 1.8851,
+        "RMSE": 2.4864,
+        "MAPE": 76.9409,
+        "R2": -0.3874,
+        "WAPE": 63.9992,
+        "MAPE_zero_actuals_excluded": 895,
+        "samples": 10080
+      },
+      "HoltWinters": {
+        "MAE": 1.3746,
+        "RMSE": 1.7667,
+        "MAPE": 53.6475,
+        "R2": 0.2995,
+        "WAPE": 46.6665,
+        "MAPE_zero_actuals_excluded": 895,
+        "samples": 10080
+      },
+      "LinearRegression": {
+        "MAE": 1.3862,
+        "RMSE": 1.7736,
+        "MAPE": 54.9473,
+        "R2": 0.294,
+        "WAPE": 47.0605,
+        "MAPE_zero_actuals_excluded": 895,
+        "samples": 10080
+      }
+    },
+    "weekly": {
+      "Naive": {
+        "MAE": 4.8958,
+        "RMSE": 6.3203,
+        "MAPE": 28.1164,
+        "R2": 0.4928,
+        "WAPE": 23.7446,
+        "MAPE_zero_actuals_excluded": 0,
+        "samples": 1440
+      },
+      "HoltWinters": {
+        "MAE": 3.7719,
+        "RMSE": 4.7953,
+        "MAPE": 21.486,
+        "R2": 0.708,
+        "WAPE": 18.2937,
+        "MAPE_zero_actuals_excluded": 0,
+        "samples": 1440
+      },
+      "LinearRegression": {
+        "MAE": 3.8027,
+        "RMSE": 4.8397,
+        "MAPE": 22.2123,
+        "R2": 0.7026,
+        "WAPE": 18.4431,
+        "MAPE_zero_actuals_excluded": 0,
+        "samples": 1440
+      }
+    }
+  },
+  "by_component": {
+    "RedCells": {
+      "daily": {
+        "Naive": {
+          "MAE": 1.3376,
+          "RMSE": 1.8087,
+          "MAPE": 74.7212,
+          "R2": -0.6383,
+          "WAPE": 87.3308,
+          "MAPE_zero_actuals_excluded": 2614,
+          "samples": 10080
+        },
+        "HoltWinters": {
+          "MAE": 0.9857,
+          "RMSE": 1.2823,
+          "MAPE": 43.3815,
+          "R2": 0.1766,
+          "WAPE": 64.353,
+          "MAPE_zero_actuals_excluded": 2614,
+          "samples": 10080
+        },
+        "LinearRegression": {
+          "MAE": 1.0009,
+          "RMSE": 1.2882,
+          "MAPE": 45.0065,
+          "R2": 0.1689,
+          "WAPE": 65.3491,
+          "MAPE_zero_actuals_excluded": 2614,
+          "samples": 10080
+        }
+      },
+      "weekly": {
+        "Naive": {
+          "MAE": 3.591,
+          "RMSE": 4.6914,
+          "MAPE": 43.2485,
+          "R2": 0.1954,
+          "WAPE": 33.4931,
+          "MAPE_zero_actuals_excluded": 1,
+          "samples": 1440
+        },
+        "HoltWinters": {
+          "MAE": 2.7068,
+          "RMSE": 3.5157,
+          "MAPE": 31.2241,
+          "R2": 0.5481,
+          "WAPE": 25.2468,
+          "MAPE_zero_actuals_excluded": 1,
+          "samples": 1440
+        },
+        "LinearRegression": {
+          "MAE": 2.7811,
+          "RMSE": 3.5698,
+          "MAPE": 33.7146,
+          "R2": 0.5341,
+          "WAPE": 25.9398,
+          "MAPE_zero_actuals_excluded": 1,
+          "samples": 1440
+        }
+      },
+      "selected_model_comp": "HoltWinters"
+    },
+    "Platelets": {
+      "daily": {
+        "Naive": {
+          "MAE": 0.633,
+          "RMSE": 0.9812,
+          "MAPE": 74.9535,
+          "R2": -0.8529,
+          "WAPE": 134.2521,
+          "MAPE_zero_actuals_excluded": 6422,
+          "samples": 10080
+        },
+        "HoltWinters": {
+          "MAE": 0.5431,
+          "RMSE": 0.7058,
+          "MAPE": 61.7384,
+          "R2": 0.0413,
+          "WAPE": 115.1691,
+          "MAPE_zero_actuals_excluded": 6422,
+          "samples": 10080
+        },
+        "LinearRegression": {
+          "MAE": 0.5609,
+          "RMSE": 0.709,
+          "MAPE": 56.259,
+          "R2": 0.0327,
+          "WAPE": 118.9572,
+          "MAPE_zero_actuals_excluded": 6422,
+          "samples": 10080
+        }
+      },
+      "weekly": {
+        "Naive": {
+          "MAE": 2.016,
+          "RMSE": 2.6296,
+          "MAPE": 75.8034,
+          "R2": -0.3963,
+          "WAPE": 61.0772,
+          "MAPE_zero_actuals_excluded": 99,
+          "samples": 1440
+        },
+        "HoltWinters": {
+          "MAE": 1.5164,
+          "RMSE": 1.9897,
+          "MAPE": 49.9625,
+          "R2": 0.2006,
+          "WAPE": 45.9415,
+          "MAPE_zero_actuals_excluded": 99,
+          "samples": 1440
+        },
+        "LinearRegression": {
+          "MAE": 1.5574,
+          "RMSE": 2.0042,
+          "MAPE": 58.3733,
+          "R2": 0.1889,
+          "WAPE": 47.1837,
+          "MAPE_zero_actuals_excluded": 99,
+          "samples": 1440
+        }
+      },
+      "selected_model_comp": "HoltWinters"
+    },
+    "Plasma": {
+      "daily": {
+        "Naive": {
+          "MAE": 0.7961,
+          "RMSE": 1.1665,
+          "MAPE": 72.0199,
+          "R2": -0.8112,
+          "WAPE": 120.6585,
+          "MAPE_zero_actuals_excluded": 5412,
+          "samples": 10080
+        },
+        "HoltWinters": {
+          "MAE": 0.6537,
+          "RMSE": 0.8329,
+          "MAPE": 45.7049,
+          "R2": 0.0765,
+          "WAPE": 99.075,
+          "MAPE_zero_actuals_excluded": 5412,
+          "samples": 10080
+        },
+        "LinearRegression": {
+          "MAE": 0.6633,
+          "RMSE": 0.845,
+          "MAPE": 45.5913,
+          "R2": 0.0496,
+          "WAPE": 100.5328,
+          "MAPE_zero_actuals_excluded": 5412,
+          "samples": 10080
+        }
+      },
+      "weekly": {
+        "Naive": {
+          "MAE": 2.3535,
+          "RMSE": 3.0697,
+          "MAPE": 66.4331,
+          "R2": -0.2665,
+          "WAPE": 50.9547,
+          "MAPE_zero_actuals_excluded": 40,
+          "samples": 1440
+        },
+        "HoltWinters": {
+          "MAE": 1.7035,
+          "RMSE": 2.2309,
+          "MAPE": 48.3518,
+          "R2": 0.3311,
+          "WAPE": 36.8817,
+          "MAPE_zero_actuals_excluded": 40,
+          "samples": 1440
+        },
+        "LinearRegression": {
+          "MAE": 1.8301,
+          "RMSE": 2.37,
+          "MAPE": 53.049,
+          "R2": 0.2451,
+          "WAPE": 39.6222,
+          "MAPE_zero_actuals_excluded": 40,
+          "samples": 1440
+        }
+      },
+      "selected_model_comp": "HoltWinters"
+    }
+  },
+  "platelets_summary": {
+    "available": true,
+    "source": "output/ai_report_components.csv",
+    "rows": 120,
+    "facilities": 15,
+    "blood_types": 8,
+    "risk_counts": {
+      "High": 120
+    },
+    "coverage_min": 0.0,
+    "coverage_mean": 0.23,
+    "coverage_median": 0.29,
+    "zero_coverage_rows": 49,
+    "high_risk_rows": 120,
+    "thresholds": {
+      "High": "< 1.0",
+      "Medium": "1.0 <= c < 1.5",
+      "Low": ">= 1.5"
+    }
+  },
+  "risk_summary": {
+    "available": true,
+    "source": "output/ai_report.csv",
+    "rows": 120,
+    "facilities": 15,
+    "blood_types": 8,
+    "total_predicted_demand": 2410.86,
+    "risk_counts": {
+      "High": 120
+    },
+    "generated_at": "2026-12-26T00:02:23"
+  },
+  "info": {
+    "overall": {
+      "label": "overall",
+      "series": 120,
+      "evaluated_series": 120,
+      "skipped_series": 0,
+      "failed_series": 0,
+      "failed_series_details": [],
+      "test_samples": 10080
+    },
+    "RedCells": {
+      "label": "RedCells",
+      "series": 120,
+      "evaluated_series": 120,
+      "skipped_series": 0,
+      "failed_series": 0,
+      "failed_series_details": [],
+      "test_samples": 10080
+    },
+    "Platelets": {
+      "label": "Platelets",
+      "series": 120,
+      "evaluated_series": 120,
+      "skipped_series": 0,
+      "failed_series": 0,
+      "failed_series_details": [],
+      "test_samples": 10080
+    },
+    "Plasma": {
+      "label": "Plasma",
+      "series": 120,
+      "evaluated_series": 120,
+      "skipped_series": 0,
+      "failed_series": 0,
+      "failed_series_details": [],
+      "test_samples": 10080
+    }
+  }
+}

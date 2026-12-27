@@ -28,3 +28,13 @@ pip_list.txt
 .vscode/
 *.swp
 *~
+# Generated project datasets
+synthetic_blood_bank/output/demand_dataset.csv
+synthetic_blood_bank/output/inventory_dataset.csv
+synthetic_blood_bank/output/supply_dataset.csv
+synthetic_blood_bank/output/ai_forecast_weeks.csv
+synthetic_blood_bank/output/model_evaluation_checkpoint.json
+
+# Temporary files
+**/*.bak
+synthetic_blood_bank/.pytest_cache/

@@ -40,11 +40,11 @@ def test_config_files_exist_and_valid():
             data = yaml.safe_load(f)
             assert data is not None, f"Failed to parse {yf}"
 
-    # 5. Check daily temporal parameters (728 days from 2024-01-07)
+    # 5. Check daily temporal parameters (730 days from 2024-01-01)
     with open(os.path.join(config_dir, "temporal_parameters.yaml"), "r", encoding="utf-8") as f:
         temp_params = yaml.safe_load(f)
-        assert temp_params["total_days"] == 728
-        assert temp_params["start_date"] == "2024-01-07"
+        assert temp_params["total_days"] == 730
+        assert temp_params["start_date"] == "2024-01-01"
         assert temp_params["forecast_horizon_days"] == 7
 
     # 6. Check README_COMPATIBILITY.md exists

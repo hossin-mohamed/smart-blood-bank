@@ -32,18 +32,13 @@ def current_batches(dates, demand, supply, shelf, initial):
 
 def expected_stock(batches, last_day, daily_demand, incoming=0, shelf=0):
     batches = [b[:] for b in batches]
-    available = sum(b[1] for b in batches)
-    waste = 0
-    total_incoming = 0
     for i, need in enumerate(daily_demand):
         day = last_day + pd.Timedelta(days=i + 1)
+        batches = [b for b in batches if day < b[0] and b[1] > 0]
         if incoming > 0 and shelf > 0:
-            total_incoming += incoming
             batches.append([day + pd.Timedelta(days=shelf), incoming])
-        waste += sum(b[1] for b in batches if day >= b[0])
-        batches = [b for b in batches if day < b[0]]
         consume(batches, need)
-    return available + total_incoming - waste
+    return max(0.0, sum(b[1] for b in batches))
 
 def run():
     with open(os.path.join(ROOT, "config", "inventory_parameters.yaml"), encoding="utf-8") as f:
